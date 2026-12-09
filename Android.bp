@@ -1525,10 +1525,10 @@ cc_prebuilt_library_shared {
 	},
 	target: {
 		android_arm: {
-			srcs: ["proprietary/vendor/lib/hw/android.hardware.health@2.0-impl-2.1-samsung.so"],
+			srcs: ["proprietary/vendor/lib/hw/android.hardware.health@2.0-impl-2.1-samsung-patched.so"],
 		},
 		android_arm64: {
-			srcs: ["proprietary/vendor/lib64/hw/android.hardware.health@2.0-impl-2.1-samsung.so"],
+			srcs: ["proprietary/vendor/lib64/hw/android.hardware.health@2.0-impl-2.1-samsung-patched.so"],
 		},
 	},
 	compile_multilib: "both",
@@ -5057,6 +5057,7 @@ cc_prebuilt_library_shared {
 			shared_libs: ["libion", "libcutils", "libQSEEComAPI", "liblog", "libcrypto", "libspcom", "libc++", "libc", "libm", "libdl", ],
 		},
 	},
+	check_elf_files: false,
 	compile_multilib: "both",
 	prefer: true,
 	soc_specific: true,
@@ -5078,6 +5079,7 @@ cc_prebuilt_library_shared {
 			shared_libs: ["libcutils", "libQSEEComAPI", "liblog", "libcrypto", "libc++", "libc", "libm", "libdl", ],
 		},
 	},
+	check_elf_files: false,
 	compile_multilib: "both",
 	prefer: true,
 	soc_specific: true,

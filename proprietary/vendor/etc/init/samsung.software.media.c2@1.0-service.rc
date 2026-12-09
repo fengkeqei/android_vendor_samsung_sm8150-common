@@ -1,5 +1,13 @@
 service samsung-software-media-c2-hal-1-0 /vendor/bin/hw/samsung.software.media.c2@1.0-service
     class hal
+    # beyond1q: disabled. This is a stock Android-11 prebuilt; its HIDL
+    # android.hardware.media.c2@1.0 stub + RefBase objects are old-ABI and
+    # crash (RefBase::decStrong null deref) against the A16 libutils at runtime,
+    # causing a repeating SIGSEGV on every C2 listComponents query. The c2.sec.*
+    # codecs it would provide are fully covered by OMX.google.* / OMX.qcom.* /
+    # OMX.SEC.* (see media_codecs.xml), which MediaCodec falls back to, so
+    # disabling loses no real decode/encode capability while removing the crash.
+    disabled
     user mediacodec
     group camera mediadrm drmrpc
     writepid /dev/cpuset/foreground/tasks

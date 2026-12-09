@@ -1,5 +1,33 @@
 <manifest version="1.0" type="device">
-<!-- IComponentStore -->
+<!-- IComponentStore
+     beyond1q: android.hardware.media.c2 intentionally NOT declared.
+
+     The only implementation on this device is the stock A11
+     samsung.software.media.c2@1.0-service, which was disabled because its
+     prebuilt libs (libcodec2_hidl@1.0.so / libSecC2ComponentStore.so) crash
+     against the Android 16 system libs (RefBase ABI).  Declaring the HAL while
+     no service can ever register makes every HIDL client wait forever:
+     libhidlbase::getRawServiceInternal() only breaks out of its retry loop when
+     the descriptor is *absent* from the VINTF manifest (vintfLegacy) or when
+     retry==false.  With the declaration present it spins on Waiter::wait()
+     indefinitely.
+
+     Observed consequence: mediaserver wedges in
+     Codec2Client::ListComponents() -> IComponentStore::getService(), which
+     wedges MediaCodecList, which wedges
+     StorageManagerService.handleSystemReady()->configureTranscoding()->
+     isHevcDecoderSupported() on its own HandlerThread.  Every later message on
+     that thread (H_DAEMON_CONNECTED reset, H_BOOT_COMPLETED reset,
+     H_COMPLETE_UNLOCK_USER) is queued forever, so user 0 never lands in
+     mSystemUnlockedUsers and /storage/emulated/0 is never mounted.
+
+     Codec2Client::CacheServiceNames() enumerates instances via
+     IServiceManager::listManifestByInterface() and logs "No Codec2 services
+     declared in the manifest." when there are none - a supported, non-blocking
+     state.  MediaStore/MediaCodec then fall back to the OMX codecs
+     (OMX.google/qcom/sec) as they already do today.
+
+     Re-add this block only together with a working c2 store service.
    <hal format="hidl" override="true">
         <name>android.hardware.media.c2</name>
         <transport>hwbinder</transport>
@@ -9,4 +37,5 @@
             <instance>default</instance>
         </interface>
    </hal>
+-->
 </manifest>

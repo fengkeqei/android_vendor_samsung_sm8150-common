@@ -1,11 +1,18 @@
 on post-fs-data
+    # beyond1q A16: Samsung userspace expects the connector state directory
+    # under /data/vendor; AOSP init does not create it.
+    #
+    # Note that this kernel is built with DHD_EXPORT_CNTL_FILE, so dhd takes
+    # frameburst from /sys/wifi/frameburst (written in init.beyond1q.rc), not
+    # from the .frameburst.info file here.
+    mkdir /data/vendor/conn 0770 wifi wifi
+    chown wifi wifi /data/vendor/conn
+    chmod 0770 /data/vendor/conn
+
     # for WIFI DONGLE EVENT LOG
     write /data/vendor/conn/.logtrace.info 1
     chown wifi wifi /data/vendor/conn/.logtrace.info
     chmod 0640 /data/vendor/conn/.logtrace.info
-
-    chown wifi wifi /data/vendor/conn/.frameburst.info
-    chmod 0640 /data/vendor/conn/.frameburst.info
 
     chown wifi wifi /data/vendor/conn/.bad_ap_list.info
     chmod 0640 /data/vendor/conn/.bad_ap_list.info
